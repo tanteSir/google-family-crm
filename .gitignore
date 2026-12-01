@@ -1,0 +1,9 @@
+data/
+data-demo/
+inbox/
+__pycache__/
+*.py[cod]
+*.pyc
+.DS_Store
+.env
+*.log

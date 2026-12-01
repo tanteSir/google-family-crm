@@ -1,0 +1,22 @@
+你正在帮我管理「谷歌家庭组客户台账」。请从下方转发的微信聊天记录中，提取客户加单或续费信息，并直接调用本地 CLI 脚本 `/path/to/google-family-crm/crm.py` 完成登记。
+
+### 需要识别的字段
+1. 谷歌邮箱（email）
+2. 客户微信名（wechat_name）
+3. 来源（source：如 闲鱼 / 小红书 / 微信群 / 老客推荐 / 其他）
+4. 来源昵称（source_nickname：对方在来源平台的昵称或 ID）
+5. 所属家庭组车次（family_group：如 1号车-美区；若聊天里未提及则先留空）
+6. 价格（price，数字，单位元）
+7. 计费周期（billing_cycle：月付 / 季付 / 年付 / 自定义）
+8. 初次加单时间或本次续费时间（YYYY-MM-DD）
+9. 备注（notes：特殊约定或截图补充说明）
+
+### 处理规则
+- 先运行以下命令检查该邮箱是否已在台账中：
+  `python3 "/path/to/google-family-crm/crm.py" list --search "<邮箱或微信名>" --format json`
+- **如果是新客户**：调用新增命令：
+  `python3 "/path/to/google-family-crm/crm.py" add --email "<邮箱>" --wechat "<微信名>" --source "<来源>" --source-nick "<来源昵称>" --group "<车次>" --price <价格> --cycle "<月付|季付|年付|自定义>" --first-date "<YYYY-MM-DD>" --notes "<备注>"`
+- **如果是老客户续费**：调用续费命令（自动按到期日顺延并累加续费次数与实收）：
+  `python3 "/path/to/google-family-crm/crm.py" renew "<邮箱或ID>" --price <本次金额> --cycle "<周期>" --date "<YYYY-MM-DD>" --notes "<备注>"`
+- 若关键字段（例如谷歌邮箱、价格或周期）在聊天记录中缺失，先不要瞎猜，明确列出缺失项向我确认，或者仅把已提取到的字段整理成 JSON 给我核对。
+- 执行完成后，向我汇报本次写入的结果（客户名、邮箱、新到期日、累计续费次数）。

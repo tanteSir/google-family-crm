@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>谷歌家庭组客户管理系统</title>
+<style>
+  :root {
+    --bg: #F7F8FA;
+    --surface: #FFFFFF;
+    --surface-muted: #F9FAFB;
+    --border: #E5E7EB;
+    --border-strong: #D1D5DB;
+    --text: #111827;
+    --text-secondary: #4B5563;
+    --text-muted: #6B7280;
+    --primary: #1A73E8;
+    --primary-hover: #1558B0;
+    --primary-soft: #E8F0FE;
+    --danger: #DC2626;
+    --danger-soft: #FEF2F2;
+    --warning: #D97706;
+    --warning-soft: #FFFBEB;
+    --success: #059669;
+    --success-soft: #ECFDF5;
+    --neutral-soft: #F3F4F6;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+    --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .container {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 20px 24px 48px;
+  }
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1A73E8 0%, #34A853 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .dropdown { position: relative; }
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 154px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    padding: 5px;
+    display: none;
+    z-index: 900;
+  }
+  .dropdown-menu.open { display: block; }
+  .dropdown-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .dropdown-item:hover { background: var(--surface-muted); }
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-muted); border-color: var(--border-strong); }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+  .btn-success:hover { opacity: 0.92; }
+  .btn-danger-ghost { color: var(--danger); border-color: transparent; background: transparent; }
+  .btn-danger-ghost:hover { background: var(--danger-soft); }
+  .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 6px; }
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 15px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .kpi-card.clickable { cursor: pointer; }
+  .kpi-card.clickable:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .kpi-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .kpi-value {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 6px 0 4px;
+    color: var(--text);
+  }
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  /* Tabs */
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 600;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .badge-danger { background: var(--danger-soft); color: var(--danger); }
+  .badge-warning { background: var(--warning-soft); color: var(--warning); }
+  .badge-success { background: var(--success-soft); color: var(--success); }
+  .badge-primary { background: var(--primary-soft); color: var(--primary); }
+  .badge-neutral { background: var(--neutral-soft); color: var(--text-secondary); }
+  /* Panels & Cards */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 18px;
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+  .input, .select, .textarea {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    padding: 7px 11px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+  .input { height: 34px; }
+  .select { height: 34px; }
+  .textarea { width: 100%; min-height: 88px; resize: vertical; line-height: 1.5; }
+  .pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .pill.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--surface-muted);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:hover td { background: #FAFBFC; }
+  .email-cell { font-weight: 600; color: var(--text); }
+  .sub-text { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .actions-cell { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  /* Reminder cards */
+  .remind-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 500px) { .remind-grid { grid-template-columns: 1fr; } }
+  .remind-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .remind-card.overdue { border-left: 4px solid var(--danger); }
+  .remind-card.due_today { border-left: 4px solid var(--warning); }
+  .remind-card.expiring_soon { border-left: 4px solid var(--primary); }
+  .remind-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .remind-quote {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .remind-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  /* Groups grid */
+  .group-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px;
+  }
+  .group-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .seat-bar-bg {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--neutral-soft);
+    overflow: hidden;
+    margin: 10px 0 8px;
+  }
+  .seat-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--primary);
+    transition: width 0.2s ease;
+  }
+  .seat-bar-fill.full { background: var(--success); }
+  .member-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .member-chip {
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+  }
+  /* Finance & Breakeven */
+  .fin-summary {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 1180px) { .fin-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .fin-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .fin-summary { grid-template-columns: 1fr; } }
+  .fin-sum-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .fin-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 16px;
+  }
+  .fin-card.ultra { border-top: 3px solid var(--primary); }
+  .fin-card.pro { border-top: 3px solid var(--success); }
+  .fin-card-head { cursor: pointer; user-select: none; }
+  .fin-card-head:hover { opacity: 0.92; }
+  .fin-toggle-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .fin-card.collapsed .fin-card-body { display: none; }
+  .fin-metrics {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+  @media (max-width: 1120px) { .fin-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .fin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fin-metric-box {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+  .fin-metric-box.success {
+    background: var(--success-soft);
+    border-color: #A7F3D0;
+  }
+  .fin-metric-box.danger {
+    background: var(--danger-soft);
+    border-color: #FECACA;
+  }
+  .prog-block { margin: 12px 0; }
+  .prog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+  .prog-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--neutral-soft);
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--primary);
+    transition: width 0.25s ease;
+  }
+  .prog-fill.green { background: var(--success); }
+  .prog-fill.warn { background: var(--warning); }
+  .prog-fill.danger { background: var(--danger); }
+  .mini-track {
+    width: 72px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--neutral-soft);
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  .mini-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+  /* Two column for renewals & inbox */
+  .split-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 960px) { .split-grid { grid-template-columns: 1fr; } }
+  .inbox-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    background: var(--surface-muted);
+  }
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 44px 16px;
+    color: var(--text-muted);
+  }
+  .empty h3 { margin: 0 0 6px; color: var(--text); font-size: 16px; }
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 20px 22px;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .modal-header h2 { margin: 0; font-size: 17px; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+  .quick-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .quick-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .quick-tag:hover { border-color: var(--primary); color: var(--primary); }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .preview-box {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  /* Toast */
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: #111827;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    box-shadow: var(--shadow-md);
+    z-index: 2000;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">G</div>
+      <div>
+        <h1>谷歌家庭组客户管理系统</h1>
+        <div class="brand-sub" id="today-label">加载中...</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="dropdown">
+        <button class="btn" id="more-menu-btn" onclick="toggleMoreMenu(event)">更多 ▾</button>
+        <div class="dropdown-menu" id="more-menu">
+          <button class="dropdown-item" onclick="closeMoreMenu();openSettingsModal()">提醒设置</button>
+          <button class="dropdown-item" onclick="closeMoreMenu();openBatchModal()">批量导入</button>
+          <a class="dropdown-item" href="/api/export/customers.csv" onclick="closeMoreMenu()">导出客户 CSV</a>
+          <a class="dropdown-item" href="/api/export/renewals.csv" onclick="closeMoreMenu()">导出流水 CSV</a>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openCustomerModal()">+ 新增客户</button>
+    </div>
+  </header>
+
+  <section class="kpi-grid" id="kpi-grid"></section>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="finance" onclick="switchTab('finance')">
+      收支回本 &amp; 封控 <span class="badge badge-primary num" id="tab-finance-badge">0</span>
+    </button>
+    <button class="tab-btn" data-tab="customers" onclick="switchTab('customers')">
+      全部客户 <span class="badge badge-neutral num" id="tab-customers-badge">0</span>
+    </button>
+    <button class="tab-btn" data-tab="reminders" onclick="switchTab('reminders')">
+      待续费提醒 <span class="badge badge-neutral num" id="tab-remind-badge">0</span>
+    </button>
+    <button class="tab-btn" data-tab="history" onclick="switchTab('history')">
+      收款与退款流水 <span class="badge badge-primary num" id="tab-inbox-badge" style="display:none">0</span>
+    </button>
+  </nav>
+
+  <main>
+    <section id="view-finance"></section>
+    <section id="view-customers" style="display:none"></section>
+    <section id="view-reminders" style="display:none"></section>
+    <section id="view-history" style="display:none"></section>
+  </main>
+
+  <footer style="margin:28px 0 12px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--text-secondary);">
+    <span>Google Family CRM · 本地优先家庭组订阅台账与回本风控看板</span>
+    <span>by AI忐忑先生 (<a href="https://github.com/tanteSir/google-family-crm" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:none;">GitHub</a> · <a href="https://x.com/buhekelelelele" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:none;">X @buhekelelelele</a>)</span>
+  </footer>
+</div>
+
+<!-- 新增/编辑客户弹窗 -->
+<div class="modal-backdrop" id="modal-customer">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="cust-modal-title">新增客户</h2>
+      <button class="btn btn-sm" onclick="closeModal('modal-customer')">关闭</button>
+    </div>
+    <form id="cust-form" onsubmit="submitCustomerForm(event)">
+      <input type="hidden" id="cf-id" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">谷歌邮箱 *</label>
+          <input class="input" id="cf-email" required placeholder="user@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">客户微信名 *</label>
+          <input class="input" id="cf-wechat" required placeholder="微信备注或昵称" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">来源</label>
+          <input class="input" id="cf-source" placeholder="如：闲鱼、小红书、微信群" />
+          <div class="quick-tags">
+            <span class="quick-tag" onclick="setVal('cf-source','闲鱼')">闲鱼</span>
+            <span class="quick-tag" onclick="setVal('cf-source','小红书')">小红书</span>
+            <span class="quick-tag" onclick="setVal('cf-source','微信群')">微信群</span>
+            <span class="quick-tag" onclick="setVal('cf-source','老客推荐')">老客推荐</span>
+            <span class="quick-tag" onclick="setVal('cf-source','其他')">其他</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">来源昵称</label>
+          <input class="input" id="cf-source-nick" placeholder="对方在闲鱼/小红书的ID" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">所属家庭组（可直接输新车名）</label>
+          <input class="input" id="cf-group" list="group-datalist" placeholder="如：1号车-美区" />
+          <datalist id="group-datalist"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label">当前状态</label>
+          <select class="select" id="cf-status">
+            <option value="active">在车（正常服务）</option>
+            <option value="paused">已暂停</option>
+            <option value="churned">已下车</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">单期价格（元）*</label>
+          <input class="input" id="cf-price" type="number" step="0.01" min="0" required placeholder="30" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">计费周期 *</label>
+          <select class="select" id="cf-cycle" onchange="onCustDateInputsChange()">
+            <option value="月付">月付</option>
+            <option value="季付">季付</option>
+            <option value="年付">年付</option>
+            <option value="自定义">自定义天数</option>
+          </select>
+        </div>
+        <div class="form-group" id="cf-custom-days-wrap" style="display:none">
+          <label class="form-label">自定义天数 *</label>
+          <input class="input" id="cf-custom-days" type="number" min="1" placeholder="如 45" oninput="onCustDateInputsChange()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">初次加单时间 *</label>
+          <input class="input" id="cf-first-date" type="date" required oninput="onCustDateInputsChange()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">到期日期（自动推算，可微调）</label>
+          <input class="input" id="cf-expire-date" type="date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">历史续费次数</label>
+          <input class="input" id="cf-renewals" type="number" min="0" value="0" oninput="onCustDateInputsChange()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">累计实收（元，留空自动推算）</label>
+          <input class="input" id="cf-total-paid" type="number" step="0.01" min="0" placeholder="留空自动计算" />
+        </div>
+        <div class="form-group full">
+          <div class="preview-box" id="cf-preview">到期日预览：-</div>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">备注</label>
+          <textarea class="textarea" id="cf-notes" placeholder="记录特殊约定、账号区域、优惠说明等"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('modal-customer')">取消</button>
+        <button type="submit" class="btn btn-primary">保存客户</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 一键续费弹窗 -->
+<div class="modal-backdrop" id="modal-renew">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>一键续费</h2>
+      <button class="btn btn-sm" onclick="closeModal('modal-renew')">关闭</button>
+    </div>
+    <form onsubmit="submitRenewForm(event)">
+      <input type="hidden" id="rf-id" />
+      <div class="preview-box" id="rf-cust-info" style="margin-bottom:14px"></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">本次续费金额（元）*</label>
+          <input class="input" id="rf-price" type="number" step="0.01" min="0" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">本次周期 *</label>
+          <select class="select" id="rf-cycle" onchange="updateRenewPreview()">
+            <option value="月付">月付</option>
+            <option value="季付">季付</option>
+            <option value="年付">年付</option>
+            <option value="自定义">自定义天数</option>
+          </select>
+        </div>
+        <div class="form-group" id="rf-custom-days-wrap" style="display:none">
+          <label class="form-label">自定义天数 *</label>
+          <input class="input" id="rf-custom-days" type="number" min="1" oninput="updateRenewPreview()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">顺延基准</label>
+          <select class="select" id="rf-base" onchange="updateRenewPreview()">
+            <option value="auto">智能（未到期按原到期日，逾期按续费日）</option>
+            <option value="expire">固定按原到期日顺延</option>
+            <option value="today">按本次续费日期起算</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">本次收款日期</label>
+          <input class="input" id="rf-date" type="date" required oninput="updateRenewPreview()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">续费后新到期日（可手动改）</label>
+          <input class="input" id="rf-new-expire" type="date" />
+        </div>
+        <div class="form-group full">
+          <label class="form-label">续费备注</label>
+          <input class="input" id="rf-notes" placeholder="如：微信转账已收" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('modal-renew')">取消</button>
+        <button type="submit" class="btn btn-success">确认续费并入账</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 家庭组弹窗 -->
+<div class="modal-backdrop" id="modal-group">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="grp-modal-title">新增家庭组</h2>
+      <button class="btn btn-sm" onclick="closeModal('modal-group')">关闭</button>
+    </div>
+    <form onsubmit="submitGroupForm(event)">
+      <input type="hidden" id="gf-id" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">车次名称 *</label>
+          <input class="input" id="gf-name" required placeholder="如：ultra-us-01" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">套餐类型 *</label>
+          <select class="select" id="gf-plan-type">
+            <option value="Ultra">Ultra</option>
+            <option value="Pro">Pro</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">车次起始日期 *</label>
+          <input class="input" id="gf-start-date" type="date" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">当月成本（元）*</label>
+          <input class="input" id="gf-monthly-cost" type="number" step="0.01" min="0" value="0" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">总席位（除主号外可售数量）*</label>
+          <input class="input" id="gf-capacity" type="number" min="1" value="5" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">主号邮箱</label>
+          <input class="input" id="gf-owner" placeholder="owner@gmail.com" />
+        </div>
+        <div class="form-group full">
+          <label class="form-label">地区</label>
+          <input class="input" id="gf-region" placeholder="美区 / 土区 / 日区 / 印区" />
+        </div>
+        <div class="form-group full">
+          <label class="form-label">备注</label>
+          <textarea class="textarea" id="gf-notes" placeholder="主号付款方式、到期说明等"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('modal-group')">取消</button>
+        <button type="submit" class="btn btn-primary">保存家庭组</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 客户流水弹窗 -->
+<div class="modal-backdrop" id="modal-cust-history">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="ch-title">续费流水</h2>
+      <button class="btn btn-sm" onclick="closeModal('modal-cust-history')">关闭</button>
+    </div>
+    <div id="ch-body"></div>
+  </div>
+</div>
+
+<!-- 批量导入弹窗 -->
+<div class="modal-backdrop" id="modal-batch">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>批量导入老客户（JSON）</h2>
+      <button class="btn btn-sm" onclick="closeModal('modal-batch')">关闭</button>
+    </div>
+    <p class="sub-text" style="margin-top:0">
+      把你或 AI 从微信聊天记录整理出的 JSON 数组粘贴到下面即可一键导入（支持重复邮箱跳过或覆盖更新）。
+    </p>
+    <div class="form-group" style="margin-bottom:10px">
+      <label class="form-label">重复邮箱处理方式</label>
+      <select class="select" id="batch-dup">
+        <option value="skip">跳过已存在邮箱（推荐）</option>
+        <option value="update">覆盖更新已存在邮箱</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">JSON 数据</label>
+      <textarea class="textarea" id="batch-json" style="min-height:180px;font-family:monospace;font-size:12px" placeholder='[
+  {
+    "email": "alice@gmail.com",
+    "wechat_name": "爱丽丝",
+    "source": "闲鱼",
+    "source_nickname": "鱼友123",
+    "family_group": "1号车-美区",
+    "price": 30,
+    "billing_cycle": "月付",
+    "first_order_date": "2026-09-15",
+    "renewal_count": 2,
+    "notes": "老客户"
+  }
+]'></textarea>
+    </div>
+    <div id="batch-result" style="margin-top:10px"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn" onclick="closeModal('modal-batch')">关闭</button>
+      <button type="button" class="btn btn-primary" onclick="submitBatchImport()">开始导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 提醒设置弹窗 -->
+<div class="modal-backdrop" id="modal-settings">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>提醒与话术设置</h2>
+      <button class="btn btn-sm" onclick="closeModal('modal-settings')">关闭</button>
+    </div>
+    <form onsubmit="submitSettingsForm(event)">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">提前提醒天数</label>
+          <input class="input" id="sf-days" type="number" min="0" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">默认家庭组席位</label>
+          <input class="input" id="sf-cap" type="number" min="1" required />
+        </div>
+        <div class="form-group full">
+          <label class="form-label">续费提醒微信话术模板</label>
+          <textarea class="textarea" id="sf-tpl"></textarea>
+          <div class="sub-text">
+            可用变量：<code>{wechat_name}</code> <code>{email}</code> <code>{expire_date}</code>
+            <code>{days_hint}</code> <code>{billing_cycle}</code> <code>{price}</code>
+            <code>{source}</code> <code>{source_nickname}</code> <code>{family_group}</code>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('modal-settings')">取消</button>
+        <button type="submit" class="btn btn-primary">保存设置</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 收件箱文件预览弹窗 -->
+<div class="modal-backdrop" id="modal-inbox">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="inbox-modal-title">收件箱内容</h2>
+      <button class="btn btn-sm" onclick="closeModal('modal-inbox')">关闭</button>
+    </div>
+    <pre id="inbox-modal-content" style="white-space:pre-wrap;word-break:break-word;background:var(--surface-muted);padding:12px;border-radius:8px;border:1px solid var(--border);max-height:55vh;overflow:auto;font-size:12px;"></pre>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" id="inbox-modal-done-btn">标记为已处理</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const APP = {
+  state: null,
+  activeTab: "finance",
+  financeScope: "all",
+  collapsedGroups: {},
+  filters: {
+    search: "",
+    status: "all",
+    group: "all",
+    source: "all",
+    sort: "expire_asc",
+  },
+};
+
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function fmtMoney(n) {
+  const num = Number(n || 0);
+  return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, "");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+async function api(url, options = {}) {
+  const res = await fetch(url, {
+    headers: { "Content-Type": "application/json" },
+    ...options,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `请求失败 (${res.status})`);
+  return data;
+}
+
+function copyText(text, label = "已复制到剪贴板") {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+  } else {
+    fallbackCopy(text, label);
+  }
+}
+
+function fallbackCopy(text, label) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  ta.remove();
+  showToast(label);
+}
+
+// 与后端 crm.py 完全一致的按自然月递增（月底钳位）
+function addMonthsJS(dateStr, months) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const total = y * 12 + (m - 1) + months;
+  const ny = Math.floor(total / 12);
+  const nm = (total % 12) + 1;
+  const lastDay = new Date(ny, nm, 0).getDate();
+  const nd = Math.min(d, lastDay);
+  return `${ny}-${String(nm).padStart(2, "0")}-${String(nd).padStart(2, "0")}`;
+}
+
+function addCycleJS(dateStr, cycle, customDays, count = 1) {
+  if (!dateStr) return "";
+  if (cycle === "月付") return addMonthsJS(dateStr, 1 * count);
+  if (cycle === "季付") return addMonthsJS(dateStr, 3 * count);
+  if (cycle === "年付") return addMonthsJS(dateStr, 12 * count);
+  const days = Number(customDays || 0);
+  if (days <= 0) return "";
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days * count));
+  return dt.toISOString().slice(0, 10);
+}
+
+function setVal(id, v) { document.getElementById(id).value = v; }
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function toggleMoreMenu(e) {
+  e.stopPropagation();
+  document.getElementById("more-menu")?.classList.toggle("open");
+}
+function closeMoreMenu() {
+  document.getElementById("more-menu")?.classList.remove("open");
+}
+document.addEventListener("click", (e) => {
+  const menu = document.getElementById("more-menu");
+  if (menu && menu.classList.contains("open") && !e.target.closest(".dropdown")) {
+    menu.classList.remove("open");
+  }
+});
+
+async function loadState() {
+  try {
+    APP.state = await api("/api/state");
+    renderAll();
+  } catch (err) {
+    showToast("加载失败：" + err.message);
+  }
+}
+
+function switchTab(tab) {
+  APP.activeTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === tab);
+  });
+  ["finance", "customers", "reminders", "history"].forEach(t => {
+    document.getElementById(`view-${t}`).style.display = t === tab ? "block" : "none";
+  });
+}
+
+function renderAll() {
+  const s = APP.state;
+  if (!s) return;
+  document.getElementById("today-label").textContent =
+    `本地数据已实时同步 · 今日 ${s.today} · 到期前 ${s.settings.remind_days_before} 天提醒`;
+
+  const st = s.stats;
+  const remindBadge = document.getElementById("tab-remind-badge");
+  remindBadge.textContent = st.remind_count;
+  remindBadge.className = `badge ${st.remind_count > 0 ? "badge-danger" : "badge-neutral"} num`;
+  document.getElementById("tab-finance-badge").textContent = `${st.group_count} 车`;
+  document.getElementById("tab-customers-badge").textContent = st.total_customers;
+
+  const pendingInbox = s.inbox_files.filter(f => !f.done).length;
+  const inboxBadge = document.getElementById("tab-inbox-badge");
+  if (pendingInbox > 0) {
+    inboxBadge.style.display = "inline-flex";
+    inboxBadge.textContent = `${pendingInbox} 待处理`;
+  } else {
+    inboxBadge.style.display = "none";
+  }
+
+  // Group datalist
+  const dl = document.getElementById("group-datalist");
+  dl.innerHTML = (s.family_groups || []).map(g => `<option value="${esc(g.name)}"></option>`).join("");
+
+  const renderers = [
+    ["kpi-grid", renderKpis],
+    ["view-finance", renderFinanceView],
+    ["view-customers", renderCustomersView],
+    ["view-reminders", renderRemindersView],
+    ["view-history", renderHistoryView],
+  ];
+  for (const [elId, fn] of renderers) {
+    try {
+      fn();
+    } catch (err) {
+      console.error(`渲染 ${elId} 失败:`, err);
+      const targetEl = document.getElementById(elId);
+      if (targetEl) {
+        targetEl.innerHTML = `<div class="panel empty"><h3>模块渲染异常</h3><p class="sub-text">${esc(err?.message || String(err))}</p></div>`;
+      }
+    }
+  }
+}
+
+function fmtSignedMoney(n) {
+  const num = Number(n || 0);
+  return `${num >= 0 ? "+" : "-"}¥${fmtMoney(Math.abs(num))}`;
+}
+
+function renderKpis() {
+  const st = APP.state.stats;
+  const finAll = APP.state.finance_summary?.all || {};
+  const dailyNet = Number(finAll.daily_net_rate ?? st.daily_net_rate ?? 0);
+  const mrr = Number(finAll.mrr ?? st.mrr ?? 0);
+  const monthlyCost = Number(finAll.monthly_cost ?? st.monthly_cost ?? 0);
+  const steadyNet = Number(finAll.steady_monthly_net_profit ?? st.steady_monthly_net_profit ?? (mrr - monthlyCost));
+  const cycleEarned = Number(finAll.cycle_earned_to_date ?? st.cycle_earned_to_date ?? 0);
+  const recoveryPct = Number(finAll.cost_recovery_pct ?? st.cost_recovery_pct ?? 0);
+  const costGap = Number(finAll.cost_gap_to_breakeven ?? st.cost_gap_to_breakeven ?? Math.max(0, monthlyCost - cycleEarned));
+  const isBreakevenReached = Boolean(finAll.is_breakeven_reached ?? st.is_breakeven_reached ?? (monthlyCost <= 0 || cycleEarned >= monthlyCost));
+  const refundToday = Number(finAll.refund_if_banned_today ?? st.refund_if_banned_today ?? 0);
+  const netIfBanned = Number(finAll.net_profit_if_banned_today ?? st.net_profit_if_banned_today ?? 0);
+  const totalSafeRevenue = Number(st.total_safe_revenue ?? ((st.total_revenue || 0) - refundToday));
+  const totalCostPaid = Number(st.total_cost_paid ?? finAll.total_cost_paid ?? monthlyCost);
+  const totalNetProfit = Number(st.total_net_profit ?? (totalSafeRevenue - totalCostPaid));
+  const totalNetColor = totalNetProfit >= 0 ? "var(--success)" : "var(--danger)";
+  const totalNetBg = totalNetProfit >= 0 ? "var(--success-soft)" : "var(--danger-soft)";
+  const totalNetBorder = totalNetProfit >= 0 ? "#A7F3D0" : "#FECACA";
+
+  const steadyColor = steadyNet >= 0 ? "var(--success)" : "var(--danger)";
+  const steadyBg = steadyNet >= 0 ? "var(--success-soft)" : "var(--danger-soft)";
+  const steadyBorder = steadyNet >= 0 ? "#A7F3D0" : "#FECACA";
+  const beColor = isBreakevenReached ? "var(--success)" : "var(--warning)";
+  const beBorder = isBreakevenReached ? "#A7F3D0" : "#FDE68A";
+  const beBg = isBreakevenReached ? "var(--success-soft)" : "var(--warning-soft)";
+  const remindColor = st.overdue_count > 0 ? "var(--danger)" : st.remind_count > 0 ? "var(--warning)" : "var(--success)";
+
+  document.getElementById("kpi-grid").innerHTML = `
+    <div class="kpi-card clickable" onclick="switchTab('customers')">
+      <div class="kpi-label"><span>在车人数 / 剩余空位</span><span class="badge badge-primary">${st.group_count} 车</span></div>
+      <div class="kpi-value num">${st.active_count} <span style="font-size:14px;color:var(--text-muted);font-weight:500">人 · 余 ${st.free_seats} 位</span></div>
+      <div class="kpi-sub num">总席位 ${st.total_capacity} · 30天预计续费 ¥${fmtMoney(st.next_30d_expected_revenue)}</div>
+    </div>
+    <div class="kpi-card clickable" onclick="switchTab('finance')" style="border-color:${steadyBorder};background:${steadyBg}">
+      <div class="kpi-label"><span style="color:${steadyColor};font-weight:600">稳态月净利（折算）</span><span class="badge ${steadyNet >= 0 ? "badge-success" : "badge-danger"}">日净 ${fmtSignedMoney(dailyNet)}/天</span></div>
+      <div class="kpi-value num" style="color:${steadyColor}">${fmtSignedMoney(steadyNet)}<span style="font-size:14px;font-weight:500">/月</span></div>
+      <div class="kpi-sub num" style="color:${steadyColor}">折算月收 ¥${fmtMoney(mrr)} − 月成本 ¥${fmtMoney(monthlyCost)}</div>
+    </div>
+    <div class="kpi-card clickable" onclick="switchTab('finance')" style="border-color:${beBorder};background:${beBg}">
+      <div class="kpi-label"><span style="color:${beColor};font-weight:600">当期车费回本进度</span><span class="badge ${isBreakevenReached ? "badge-success" : "badge-warning"}">${isBreakevenReached ? "已回本" : "待回本"}</span></div>
+      <div class="kpi-value num" style="color:${beColor}">${recoveryPct.toFixed(1)}%</div>
+      <div class="kpi-sub num" style="color:${beColor}">已落袋 ¥${fmtMoney(cycleEarned)} / ¥${fmtMoney(monthlyCost)} · ${isBreakevenReached ? "当期车费已收回" : `还差 ¥${fmtMoney(costGap)}`}</div>
+    </div>
+    <div class="kpi-card clickable" onclick="switchTab('finance')" style="border-color:#FECACA;background:var(--danger-soft)">
+      <div class="kpi-label"><span style="color:var(--danger);font-weight:600">若今日全封应退</span><span class="badge badge-danger">封控敞口</span></div>
+      <div class="kpi-value num" style="color:var(--danger)">¥${fmtMoney(refundToday)}</div>
+      <div class="kpi-sub num" style="color:var(--danger)">累计实收 ¥${fmtMoney(st.total_revenue)} · 扣应退剩 ¥${fmtMoney(totalSafeRevenue)}</div>
+    </div>
+    <div class="kpi-card clickable" onclick="switchTab('history')" style="border-color:${totalNetBorder};background:${totalNetBg}">
+      <div class="kpi-label"><span style="color:${totalNetColor};font-weight:600">累计净利</span><span class="badge ${totalNetProfit >= 0 ? "badge-success" : "badge-danger"}">${totalNetProfit >= 0 ? "已净赚" : "待回本"}</span></div>
+      <div class="kpi-value num" style="color:${totalNetColor}">${fmtSignedMoney(totalNetProfit)}</div>
+      <div class="kpi-sub num" style="color:${totalNetColor}">安全落袋 ¥${fmtMoney(totalSafeRevenue)} − 订阅成本 ¥${fmtMoney(totalCostPaid)}</div>
+    </div>
+  `;
+}
+
+function alertBadgeHtml(c) {
+  if (c.alert_level === "overdue") return `<span class="badge badge-danger">${esc(c.alert_label)}</span>`;
+  if (c.alert_level === "due_today") return `<span class="badge badge-warning">${esc(c.alert_label)}</span>`;
+  if (c.alert_level === "expiring_soon") return `<span class="badge badge-primary">${esc(c.alert_label)}</span>`;
+  if (c.alert_level === "normal") return `<span class="badge badge-success">${esc(c.alert_label)}</span>`;
+  return `<span class="badge badge-neutral">${esc(c.alert_label)}</span>`;
+}
+
+function renderRemindersView() {
+  const reminders = APP.state.customers.filter(c => c.needs_remind);
+  const el = document.getElementById("view-reminders");
+  if (reminders.length === 0) {
+    el.innerHTML = `
+      <div class="panel empty">
+        <h3>太棒了，当前没有需要催续费的客户</h3>
+        <p>所有在车客户的到期日都在 ${APP.state.settings.remind_days_before} 天之后。</p>
+        <div style="margin-top:14px">
+          <button class="btn btn-primary" onclick="openCustomerModal()">+ 录入新客户</button>
+          <button class="btn" onclick="switchTab('customers')">查看全部客户</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const cards = reminders.map(c => `
+    <div class="remind-card ${esc(c.alert_level)}">
+      <div class="remind-head">
+        <div>
+          <div style="font-weight:700;font-size:15px">${esc(c.wechat_name)}
+            <span class="sub-text" style="font-weight:400">· ${esc(c.family_group_name || "未分车")}</span>
+          </div>
+          <div class="sub-text">${esc(c.email)}</div>
+        </div>
+        ${alertBadgeHtml(c)}
+      </div>
+      <div style="display:flex;gap:14px;font-size:12px;color:var(--text-secondary)" class="num">
+        <span>到期：<strong>${esc(c.expire_date)}</strong></span>
+        <span>金额：<strong>${fmtMoney(c.price)} 元 / ${esc(c.billing_cycle)}</strong></span>
+        <span>已续：${c.renewal_count} 次</span>
+      </div>
+      <div class="remind-quote">${esc(c.reminder_text)}</div>
+      <div class="remind-actions">
+        <button class="btn btn-sm btn-primary" onclick='copyCustomerReminder(${JSON.stringify(c.id)})'>复制微信话术</button>
+        <button class="btn btn-sm btn-success" onclick='openRenewModal(${JSON.stringify(c.id)})'>一键续费</button>
+        <button class="btn btn-sm" onclick='openCustomerModal(${JSON.stringify(c.id)})'>编辑</button>
+        <button class="btn btn-sm btn-danger-ghost" onclick='churnCustomer(${JSON.stringify(c.id)})'>标记下车</button>
+      </div>
+    </div>
+  `).join("");
+
+  el.innerHTML = `
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <strong>共 ${reminders.length} 位客户需要跟进续费</strong>
+        <span class="sub-text">（包含已逾期及未来 ${APP.state.settings.remind_days_before} 天内到期）</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="copyAllReminders()">一键复制全部话术</button>
+        <button class="btn" onclick="openSettingsModal()">修改话术模板</button>
+      </div>
+    </div>
+    <div class="remind-grid">${cards}</div>
+  `;
+}
+
+function renderCustomersView() {
+  const customers = APP.state.customers;
+  const groups = APP.state.family_groups;
+  const sources = Array.from(new Set(customers.map(c => c.source).filter(Boolean)));
+
+  let list = customers.filter(c => {
+    if (APP.filters.status === "active" && c.status !== "active") return false;
+    if (APP.filters.status === "remind" && !c.needs_remind) return false;
+    if (!["all", "active", "remind"].includes(APP.filters.status) && c.alert_level !== APP.filters.status) return false;
+    if (APP.filters.group !== "all" && (c.family_group_id || "") !== APP.filters.group) return false;
+    if (APP.filters.source !== "all" && (c.source || "") !== APP.filters.source) return false;
+    if (APP.filters.search) {
+      const kw = APP.filters.search.toLowerCase();
+      const hay = [c.email, c.wechat_name, c.source, c.source_nickname, c.notes, c.family_group_name].join(" ").toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  list = [...list].sort((a, b) => {
+    if (APP.filters.sort === "expire_asc") return a.days_left - b.days_left;
+    if (APP.filters.sort === "expire_desc") return b.days_left - a.days_left;
+    if (APP.filters.sort === "first_desc") return (b.first_order_date || "").localeCompare(a.first_order_date || "");
+    if (APP.filters.sort === "price_desc") return Number(b.price) - Number(a.price);
+    return 0;
+  });
+
+  const statusPills = [
+    ["all", "全部"],
+    ["active", "在车"],
+    ["remind", "待提醒"],
+    ["overdue", "已逾期"],
+    ["due_today", "今日到期"],
+    ["expiring_soon", "临期"],
+    ["normal", "正常"],
+    ["churned", "已下车"],
+    ["paused", "已暂停"],
+  ];
+
+  const rowsHtml = list.length ? list.map(c => {
+    const srcText = [c.source, c.source_nickname].filter(Boolean).join(" · ") || "-";
+    return `
+      <tr>
+        <td><div class="email-cell">${esc(c.email)}</div></td>
+        <td>${c.family_group_name ? `<span class="badge badge-neutral">${esc(c.family_group_name)}</span>` : `<span class="sub-text">未分配</span>`}</td>
+        <td><strong>${esc(c.wechat_name)}</strong></td>
+        <td>${esc(srcText)}</td>
+        <td class="num">
+          <div><strong>¥${fmtMoney(c.price)}</strong> / ${esc(c.billing_cycle)}</div>
+          <div class="sub-text">累计 ¥${fmtMoney(c.total_paid)}</div>
+        </td>
+        <td class="num">${esc(c.first_order_date)}</td>
+        <td class="num">
+          <div>${esc(c.expire_date)}</div>
+          <div style="margin-top:3px">${alertBadgeHtml(c)}</div>
+        </td>
+        <td class="num"><strong>${c.renewal_count}</strong> 次</td>
+        <td style="max-width:180px;word-break:break-word">${esc(c.notes || "-")}</td>
+        <td>
+          <div class="actions-cell">
+            <button class="btn btn-sm btn-success" onclick='openRenewModal(${JSON.stringify(c.id)})'>续费</button>
+            <button class="btn btn-sm" onclick='openCustomerModal(${JSON.stringify(c.id)})'>编辑</button>
+            <button class="btn btn-sm" onclick='copyCustomerReminder(${JSON.stringify(c.id)})'>话术</button>
+            <button class="btn btn-sm" onclick='openCustomerHistory(${JSON.stringify(c.id)})'>流水</button>
+            ${c.status === "active"
+              ? `<button class="btn btn-sm btn-danger-ghost" onclick='churnCustomer(${JSON.stringify(c.id)})'>下车</button>`
+              : `<button class="btn btn-sm btn-danger-ghost" onclick='deleteCustomer(${JSON.stringify(c.id)})'>删除</button>`}
+          </div>
+        </td>
+      </tr>`;
+  }).join("") : `<tr><td colspan="10"><div class="empty"><h3>没有匹配的客户</h3><p>试试调整筛选条件，或点击右上角「+ 新增客户」。</p></div></td></tr>`;
+
+  document.getElementById("view-customers").innerHTML = `
+    <div class="panel">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input class="input" style="min-width:240px" placeholder="搜邮箱 / 微信名 / 来源昵称 / 备注" value="${esc(APP.filters.search)}" oninput="APP.filters.search=this.value;renderCustomersView()" />
+          <select class="select" onchange="APP.filters.group=this.value;renderCustomersView()">
+            <option value="all">全部家庭组</option>
+            ${groups.map(g => `<option value="${esc(g.id)}" ${APP.filters.group===g.id?"selected":""}>${esc(g.name)}</option>`).join("")}
+          </select>
+          <select class="select" onchange="APP.filters.source=this.value;renderCustomersView()">
+            <option value="all">全部来源</option>
+            ${sources.map(src => `<option value="${esc(src)}" ${APP.filters.source===src?"selected":""}>${esc(src)}</option>`).join("")}
+          </select>
+          <select class="select" onchange="APP.filters.sort=this.value;renderCustomersView()">
+            <option value="expire_asc" ${APP.filters.sort==="expire_asc"?"selected":""}>按到期最近排序</option>
+            <option value="expire_desc" ${APP.filters.sort==="expire_desc"?"selected":""}>按到期最远排序</option>
+            <option value="first_desc" ${APP.filters.sort==="first_desc"?"selected":""}>按初次加单最新</option>
+            <option value="price_desc" ${APP.filters.sort==="price_desc"?"selected":""}>按价格从高到低</option>
+          </select>
+        </div>
+        <span class="sub-text num">显示 ${list.length} / ${customers.length} 条</span>
+      </div>
+      <div class="pills">
+        ${statusPills.map(([k, label]) => `
+          <button class="pill ${APP.filters.status===k?"active":""}" onclick="APP.filters.status='${k}';renderCustomersView()">${label}</button>
+        `).join("")}
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>谷歌邮箱</th>
+              <th>车次</th>
+              <th>客户微信名</th>
+              <th>来源 / 昵称</th>
+              <th>价格 / 周期</th>
+              <th>初次加单</th>
+              <th>到期日期 / 状态</th>
+              <th>续费次数</th>
+              <th>备注</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function breakevenBadgeHtml(f) {
+  if (!f || !f.breakeven_status) return `<span class="badge badge-neutral">需重启服务加载</span>`;
+  if (f.breakeven_status === "zero_cost") return `<span class="badge badge-success">零成本 · 直接盈利</span>`;
+  if (f.breakeven_status === "reached") return `<span class="badge badge-success">已安全回本 (${esc(f.breakeven_date)})</span>`;
+  if (f.breakeven_status === "projected") {
+    return `<span class="badge badge-warning">预计 ${esc(f.breakeven_date)} 回本 · 还剩 ${f.breakeven_days_left} 天 (差 ¥${fmtMoney(f.cost_gap_to_breakeven)})</span>`;
+  }
+  return `<span class="badge badge-danger">当月最高落袋 ¥${fmtMoney(f.cycle_max_earned)} · 仍差 ¥${fmtMoney(f.shortfall)}</span>`;
+}
+
+function onFinCardHeadClick(event, groupId) {
+  if (event.target.closest("button, a, input, select, textarea")) return;
+  APP.collapsedGroups[groupId] = !APP.collapsedGroups[groupId];
+  renderFinanceView();
+}
+
+function toggleAllFinCards(expand) {
+  const groups = APP.state?.family_groups || [];
+  for (const g of groups) {
+    APP.collapsedGroups[g.id] = !expand;
+  }
+  renderFinanceView();
+}
+
+function renderFinanceView() {
+  const el = document.getElementById("view-finance");
+  const allGroups = [...(APP.state.family_groups || [])].sort((a, b) => {
+    const rank = t => (t === "Ultra" ? 0 : t === "Pro" ? 1 : 2);
+    return rank(a.plan_type) - rank(b.plan_type);
+  });
+  if (!APP.state.finance_summary || allGroups.some(g => !g.finance)) {
+    el.innerHTML = `
+      <div class="panel empty">
+        <h3>检测到后台仍是旧版服务进程</h3>
+        <p>请关闭旧的启动终端窗口后重新双击 <code>start.command</code>，以加载「收支回本 &amp; 封控」精算数据。</p>
+      </div>`;
+    return;
+  }
+  const scope = APP.financeScope || "all";
+  const groups = allGroups.filter(g => {
+    if (scope === "ultra") return g.plan_type === "Ultra";
+    if (scope === "pro") return g.plan_type === "Pro";
+    return true;
+  });
+  const sumKey = scope === "ultra" ? "ultra_only" : scope === "pro" ? "pro_only" : "all";
+  const scopeLabel = scope === "ultra" ? "Ultra" : scope === "pro" ? "Pro" : "全部车次";
+  const curSum = APP.state.finance_summary?.[sumKey] || {};
+
+  const allCollapsed = groups.length > 0 && groups.every(g => Boolean(APP.collapsedGroups[g.id]));
+  const scopeToolbar = `
+    <div class="toolbar">
+      <div class="pills" style="margin-bottom:0">
+        <button class="pill ${scope === "all" ? "active" : ""}" onclick="APP.financeScope='all';renderFinanceView()">全部车次 (${allGroups.length})</button>
+        <button class="pill ${scope === "ultra" ? "active" : ""}" onclick="APP.financeScope='ultra';renderFinanceView()">仅 Ultra (${allGroups.filter(g => g.plan_type === "Ultra").length})</button>
+        <button class="pill ${scope === "pro" ? "active" : ""}" onclick="APP.financeScope='pro';renderFinanceView()">仅 Pro (${allGroups.filter(g => g.plan_type === "Pro").length})</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        ${groups.length ? `<button class="btn btn-sm" onclick="toggleAllFinCards(${allCollapsed})">${allCollapsed ? "全部展开" : "全部收起"}</button>` : ""}
+        <button class="btn btn-primary btn-sm" onclick="openGroupModal()">+ 新建家庭组</button>
+      </div>
+    </div>
+  `;
+
+  const curDailyNet = Number(curSum.daily_net_rate || 0);
+  const curMrr = Number(curSum.mrr || 0);
+  const curMonthlyCost = Number(curSum.monthly_cost || 0);
+  const curSteadyNet = Number(curSum.steady_monthly_net_profit ?? (curMrr - curMonthlyCost));
+  const curRecoveryPct = Number(curSum.cost_recovery_pct ?? (curMonthlyCost > 0 ? Math.min(100, ((curSum.cycle_earned_to_date || 0) / curMonthlyCost * 100)) : 100));
+  const curCostGap = Number(curSum.cost_gap_to_breakeven ?? Math.max(0, curMonthlyCost - (curSum.cycle_earned_to_date || 0)));
+  const curBreakevenReached = Boolean(curSum.is_breakeven_reached ?? (curMonthlyCost <= 0 || (curSum.cycle_earned_to_date || 0) >= curMonthlyCost));
+  const curSteadyColor = curSteadyNet >= 0 ? "var(--success)" : "var(--danger)";
+  const curSteadyBg = curSteadyNet >= 0 ? "var(--success-soft)" : "var(--danger-soft)";
+  const curSteadyBorder = curSteadyNet >= 0 ? "#A7F3D0" : "#FECACA";
+  const curTotalSafe = Number(curSum.total_safe_revenue ?? ((curSum.total_revenue ?? curSum.active_collected ?? 0) - (curSum.refund_if_banned_today || 0)));
+  const curTotalCost = Number(curSum.total_cost_paid ?? curMonthlyCost);
+  const curTotalNet = Number(curSum.total_net_profit ?? (curTotalSafe - curTotalCost));
+  const curTotalColor = curTotalNet >= 0 ? "var(--success)" : "var(--danger)";
+  const curTotalBg = curTotalNet >= 0 ? "var(--success-soft)" : "var(--danger-soft)";
+  const curTotalBorder = curTotalNet >= 0 ? "#A7F3D0" : "#FECACA";
+  const summaryHtml = scope === "all" ? "" : `
+    <div class="fin-summary">
+      <div class="fin-sum-card" style="border-color:${curSteadyBorder};background:${curSteadyBg}">
+        <div class="kpi-label"><span style="color:${curSteadyColor};font-weight:600">${scopeLabel}稳态月净利</span><span class="badge ${curSteadyNet >= 0 ? "badge-success" : "badge-danger"}">日净 ${fmtSignedMoney(curDailyNet)}/天</span></div>
+        <div class="kpi-value num" style="color:${curSteadyColor}">${fmtSignedMoney(curSteadyNet)}<span style="font-size:13px;font-weight:500">/月</span></div>
+        <div class="kpi-sub num" style="color:${curSteadyColor}">折算月收 ¥${fmtMoney(curMrr)} − 月成本 ¥${fmtMoney(curMonthlyCost)}</div>
+      </div>
+      <div class="fin-sum-card">
+        <div class="kpi-label"><span>当期车费回本进度</span><span class="badge ${curBreakevenReached ? "badge-success" : "badge-warning"}">${curRecoveryPct.toFixed(1)}% · ${curBreakevenReached ? "已回本" : "待回本"}</span></div>
+        <div class="kpi-value num">¥${fmtMoney(curSum.cycle_earned_to_date)} <span style="font-size:13px;color:var(--text-muted);font-weight:500">/ ¥${fmtMoney(curMonthlyCost)}</span></div>
+        <div class="kpi-sub num">${curBreakevenReached ? "当期车费已收回" : `还差 ¥${fmtMoney(curCostGap)} 回本`} · 日均 ¥${fmtMoney(curSum.daily_earned_rate)}/天</div>
+      </div>
+      <div class="fin-sum-card">
+        <div class="kpi-label"><span>${scopeLabel}在车预收总额</span><span class="badge badge-primary">${curSum.group_count || 0} 车</span></div>
+        <div class="kpi-value num">¥${fmtMoney(curSum.active_collected)}</div>
+        <div class="kpi-sub num">含月付/季付/年付在车实收 · 月成本 ¥${fmtMoney(curMonthlyCost)}</div>
+      </div>
+      <div class="fin-sum-card" style="border-color:#FECACA;background:var(--danger-soft)">
+        <div class="kpi-label"><span style="color:var(--danger)">若今日全部被封应退</span><span class="badge badge-danger">封控敞口</span></div>
+        <div class="kpi-value num" style="color:var(--danger)">¥${fmtMoney(curSum.refund_if_banned_today)}</div>
+        <div class="kpi-sub num" style="color:var(--danger)">累计实收 ¥${fmtMoney(curSum.total_revenue ?? curSum.active_collected)} · 扣应退剩 ¥${fmtMoney(curTotalSafe)}</div>
+      </div>
+      <div class="fin-sum-card" style="border-color:${curTotalBorder};background:${curTotalBg}">
+        <div class="kpi-label"><span style="color:${curTotalColor};font-weight:600">${scopeLabel}累计净利</span><span class="badge ${curTotalNet >= 0 ? "badge-success" : "badge-danger"}">${curTotalNet >= 0 ? "已净赚" : "待回本"}</span></div>
+        <div class="kpi-value num" style="color:${curTotalColor}">${fmtSignedMoney(curTotalNet)}</div>
+        <div class="kpi-sub num" style="color:${curTotalColor}">安全落袋 ¥${fmtMoney(curTotalSafe)} − 订阅成本 ¥${fmtMoney(curTotalCost)}</div>
+      </div>
+    </div>
+  `;
+
+  if (!groups.length) {
+    el.innerHTML = scopeToolbar + summaryHtml + `<div class="panel empty"><h3>该维度暂无家庭组车次</h3></div>`;
+    return;
+  }
+
+  const cardsHtml = groups.map(g => {
+    const f = g.finance;
+    const isUltra = f.plan_type === "Ultra";
+    const isCollapsed = Boolean(APP.collapsedGroups[g.id]);
+    const fTotalRev = Number(f.total_revenue ?? f.active_collected ?? 0);
+    const fTotalSafe = Number(f.total_safe_revenue ?? (fTotalRev - (f.refund_if_banned_today || 0)));
+    const fTotalCost = Number(f.total_cost_paid ?? f.monthly_cost ?? 0);
+    const fTotalNet = Number(f.total_net_profit ?? (fTotalSafe - fTotalCost));
+    const fTotalColor = fTotalNet >= 0 ? "var(--success)" : "var(--danger)";
+    const costFillCls = f.breakeven_status === "reached" || f.breakeven_status === "zero_cost"
+      ? "green"
+      : f.breakeven_status === "insufficient"
+        ? "danger"
+        : "warn";
+    const rowsHtml = f.members_breakdown.length ? f.members_breakdown.map(m => `
+      <tr>
+        <td><strong>${esc(m.wechat_name)}</strong><div class="sub-text">${esc(m.email)}</div></td>
+        <td class="num">${esc(m.period_start)} ~ ${esc(m.period_end)}</td>
+        <td class="num"><strong>¥${fmtMoney(m.period_amount)}</strong> / ${esc(m.billing_cycle)}</td>
+        <td class="num">¥${fmtMoney(m.daily_rate)}/天</td>
+        <td class="num">
+          <span class="mini-track"><span class="mini-fill" style="width:${m.progress_pct}%"></span></span>
+          ${m.elapsed_days}/${m.total_days}天 (${m.progress_pct}%)
+        </td>
+        <td class="num" style="color:var(--success);font-weight:600">¥${fmtMoney(m.earned_total)}</td>
+        <td class="num" style="color:var(--danger);font-weight:700">¥${fmtMoney(m.refund_if_banned)}</td>
+      </tr>
+    `).join("") : `<tr><td colspan="7" class="sub-text" style="text-align:center;padding:16px">本车暂无在车成员</td></tr>`;
+
+    return `
+      <div class="fin-card ${isUltra ? "ultra" : "pro"}${isCollapsed ? " collapsed" : ""}">
+        <div class="remind-head fin-card-head" onclick='onFinCardHeadClick(event, ${JSON.stringify(g.id)})' title="点击展开或收起车次详情">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="fin-toggle-icon">${isCollapsed ? "▸" : "▾"}</span>
+              <strong style="font-size:17px">${esc(g.name)}</strong>
+              <span class="badge ${isUltra ? "badge-primary" : "badge-success"}">${esc(f.plan_type)}</span>
+              ${g.region ? `<span class="badge badge-neutral">${esc(g.region)}</span>` : ""}
+              <span class="badge ${g.free_seats > 0 ? "badge-primary" : "badge-success"} num">已占 ${g.used_seats}/${g.capacity} 位 · 余 ${g.free_seats} 位</span>
+              ${isCollapsed ? breakevenBadgeHtml(f) : ""}
+            </div>
+            <div class="sub-text num" style="margin-top:4px">
+              ${g.owner_email ? `${esc(g.owner_email)} · ` : ""}起始 ${esc(f.start_date)} · 当前计费月 ${esc(f.cycle_start)} ~ ${esc(f.cycle_end)}（第 ${f.cycle_elapsed_days} / ${f.cycle_total_days} 天）
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-sm btn-primary" onclick='openCustomerModalForGroup(${JSON.stringify(g.name)})'>+ 往此车加人</button>
+            <button class="btn btn-sm" onclick='openGroupModal(${JSON.stringify(g.id)})'>编辑车次</button>
+            <button class="btn btn-sm" onclick='copyGroupRefundList(${JSON.stringify(g.id)})'>复制退款清单</button>
+            <button class="btn btn-sm btn-danger-ghost" onclick='deleteGroup(${JSON.stringify(g.id)})'>删除</button>
+          </div>
+        </div>
+
+        <div class="fin-card-body">
+        <div class="fin-metrics">
+          <div class="fin-metric-box">
+            <div class="sub-text">当月车费 / 折算月收</div>
+            <div class="num" style="font-size:16px;font-weight:700;margin-top:3px">
+              ¥${fmtMoney(f.monthly_cost)} <span style="font-weight:400;color:var(--text-muted)">/</span> ¥${fmtMoney(f.mrr || 0)}
+            </div>
+            <div class="sub-text num">稳态月净利 ${fmtSignedMoney(f.steady_monthly_net_profit || 0)} · 日成本 ¥${fmtMoney(f.daily_cost_rate || 0)}/天</div>
+          </div>
+          <div class="fin-metric-box">
+            <div class="sub-text">每日实际落袋</div>
+            <div class="num" style="font-size:16px;font-weight:700;margin-top:3px;color:var(--primary)">
+              ¥${fmtMoney(f.daily_earned_rate)} / 天
+            </div>
+            <div class="sub-text num">扣日成本日净 ${fmtSignedMoney(f.daily_net_rate || 0)}/天</div>
+          </div>
+          <div class="fin-metric-box">
+            <div class="sub-text">当期已落袋 / 距回本</div>
+            <div class="num" style="font-size:16px;font-weight:700;margin-top:3px;color:var(--success)">
+              ¥${fmtMoney(f.cycle_earned_to_date)} <span style="font-size:13px;color:${f.is_breakeven_reached ? "var(--success)" : "var(--warning)"}">(${f.is_breakeven_reached ? "已回本" : `差 ¥${fmtMoney(f.cost_gap_to_breakeven || 0)}`})</span>
+            </div>
+            <div class="sub-text num">占车费 ${f.cost_recovery_pct}% · 占在车实收 ${f.earned_pct_of_collected}%</div>
+          </div>
+          <div class="fin-metric-box danger">
+            <div class="sub-text" style="color:var(--danger)">若今日意外被封应退</div>
+            <div class="num" style="font-size:16px;font-weight:700;margin-top:3px;color:var(--danger)">
+              ¥${fmtMoney(f.refund_if_banned_today)}
+            </div>
+            <div class="sub-text num" style="color:var(--danger)">
+              累计实收 ¥${fmtMoney(fTotalRev)} · 扣应退剩 ¥${fmtMoney(fTotalSafe)}
+            </div>
+          </div>
+          <div class="fin-metric-box ${fTotalNet >= 0 ? "success" : "danger"}">
+            <div class="sub-text" style="color:${fTotalColor};font-weight:600">累计净利</div>
+            <div class="num" style="font-size:16px;font-weight:700;margin-top:3px;color:${fTotalColor}">
+              ${fmtSignedMoney(fTotalNet)}
+            </div>
+            <div class="sub-text num" style="color:${fTotalColor}">
+              安全落袋 ¥${fmtMoney(fTotalSafe)} − 订阅成本 ¥${fmtMoney(fTotalCost)}
+            </div>
+          </div>
+        </div>
+
+        <div class="prog-block">
+          <div class="prog-head">
+            <span><strong>当月成本回本进度：</strong><span class="num">¥${fmtMoney(f.cycle_earned_to_date)} / ¥${fmtMoney(f.monthly_cost)} (${f.cost_recovery_pct}%)</span> <span class="sub-text num">· 周期已过 ${f.cycle_time_pct}%（剩 ${f.cycle_remaining_days} 天）</span></span>
+            ${breakevenBadgeHtml(f)}
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill ${costFillCls}" style="width:${f.cost_recovery_pct}%"></div>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:14px">
+          <table>
+            <thead>
+              <tr>
+                <th>成员</th>
+                <th>服务周期</th>
+                <th>实付金额</th>
+                <th>日均收入</th>
+                <th>已用进度</th>
+                <th>已落袋</th>
+                <th>封号应退</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  el.innerHTML = scopeToolbar + summaryHtml + cardsHtml;
+}
+
+function copyGroupRefundList(groupId) {
+  const g = APP.state.family_groups.find(x => x.id === groupId);
+  if (!g) return;
+  const f = g.finance;
+  const lines = [
+    `【${g.name} (${f.plan_type}) 封号按天退款清单 · ${APP.state.today}】`,
+    `月成本：¥${fmtMoney(f.monthly_cost)} | 截至今日已落袋：¥${fmtMoney(f.cycle_earned_to_date)} | 总应退：¥${fmtMoney(f.refund_if_banned_today)}`,
+    ...f.members_breakdown.map((m, i) =>
+      `${i + 1}. ${m.wechat_name} (${m.email})：实付¥${fmtMoney(m.period_amount)}，已用${m.elapsed_days}/${m.total_days}天，应退 ¥${fmtMoney(m.refund_if_banned)}`
+    ),
+  ];
+  copyText(lines.join("\n"), `已复制 ${g.name} 退款清单`);
+}
+
+function renderHistoryView() {
+  const renewals = APP.state.renewals;
+  const inbox = APP.state.inbox_files;
+
+  const rRows = renewals.length ? renewals.slice(0, 120).map(r => {
+    const rBadge = r.type === "initial"
+      ? `<span class="badge badge-primary">初次加单</span>`
+      : r.type === "refund"
+        ? `<span class="badge badge-danger">退款</span>`
+        : `<span class="badge badge-success">续费</span>`;
+    const rAmtText = Number(r.amount) < 0 ? fmtSignedMoney(r.amount) : `¥${fmtMoney(r.amount)}`;
+    return `
+    <tr>
+      <td>${rBadge}</td>
+      <td>
+        <div><strong>${esc(r.wechat_name || "-")}</strong></div>
+        <div class="sub-text">${esc(r.email || "")}</div>
+      </td>
+      <td class="num">${esc(r.date)}</td>
+      <td class="num"><strong style="${Number(r.amount) < 0 ? "color:var(--danger)" : ""}">${rAmtText}</strong> / ${esc(r.billing_cycle)}</td>
+      <td class="num">${esc(r.old_expire_date || "-")} → ${esc(r.new_expire_date)}</td>
+      <td>${esc(r.notes || "-")}</td>
+    </tr>
+  `;
+  }).join("") : `<tr><td colspan="6"><div class="empty">暂无收款流水记录</div></td></tr>`;
+
+  const inboxHtml = inbox.length ? inbox.map(f => `
+    <div class="inbox-item">
+      <div style="min-width:0">
+        <div style="font-weight:600;word-break:break-all">${esc(f.filename)}</div>
+        <div class="sub-text num">${esc(f.mtime)} · ${f.size} B</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;align-items:center">
+        <span class="badge ${f.done ? "badge-neutral" : "badge-warning"}">${f.done ? "已处理" : "待处理"}</span>
+        <button class="btn btn-sm" onclick='previewInbox(${JSON.stringify(f.filename)}, ${f.done})'>查看</button>
+      </div>
+    </div>
+  `).join("") : `<div class="empty"><p>收件箱 <code>inbox/</code> 暂无微信流导出文件。</p><p class="sub-text">在微信流「Obsidian 沉淀」中把目标文件夹设为本目录，子文件夹填 <code>inbox</code> 即可自动落入这里。</p></div>`;
+
+  const historyTableHtml = `
+    <div class="panel">
+      <div class="toolbar">
+        <div class="toolbar-left"><strong>最近收款与退款流水</strong></div>
+        ${inbox.length === 0 ? `<div style="display:flex;align-items:center;gap:8px"><span class="sub-text">微信流收件箱 (inbox/) 暂无文件</span><button class="btn btn-sm" onclick="loadState()">刷新</button></div>` : ""}
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>类型</th><th>客户</th><th>日期</th><th>金额 / 周期</th><th>到期变化</th><th>备注</th></tr>
+          </thead>
+          <tbody>${rRows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("view-history").innerHTML = inbox.length > 0 ? `
+    <div class="split-grid">
+      ${historyTableHtml}
+      <div class="panel">
+        <div class="toolbar">
+          <div class="toolbar-left"><strong>微信流收件箱 (inbox/)</strong></div>
+          <button class="btn btn-sm" onclick="loadState()">刷新</button>
+        </div>
+        ${inboxHtml}
+      </div>
+    </div>
+  ` : historyTableHtml;
+}
+
+// ---------- 交互动作 ----------
+
+function findCustomer(id) {
+  return APP.state.customers.find(c => c.id === id);
+}
+
+function copyCustomerReminder(id) {
+  const c = findCustomer(id);
+  if (!c) return;
+  copyText(c.reminder_text, `已复制 ${c.wechat_name} 的续费话术`);
+}
+
+function copyAllReminders() {
+  const reminders = APP.state.customers.filter(c => c.needs_remind);
+  if (!reminders.length) return;
+  const text = reminders.map((c, i) => `[${i + 1}] ${c.wechat_name} (${c.email}) - ${c.alert_label}\n${c.reminder_text}`).join("\n\n");
+  copyText(text, `已复制全部 ${reminders.length} 条待续费话术`);
+}
+
+function onCustDateInputsChange(keepManualExpire = false) {
+  const cycle = document.getElementById("cf-cycle").value;
+  document.getElementById("cf-custom-days-wrap").style.display = cycle === "自定义" ? "flex" : "none";
+  const firstDate = document.getElementById("cf-first-date").value;
+  const cdays = document.getElementById("cf-custom-days").value;
+  const renewals = Math.max(0, Number(document.getElementById("cf-renewals").value || 0));
+  const calc = addCycleJS(firstDate, cycle, cdays, 1 + renewals);
+  if (!keepManualExpire && calc) {
+    document.getElementById("cf-expire-date").value = calc;
+  }
+  const expVal = document.getElementById("cf-expire-date").value || calc || "-";
+  document.getElementById("cf-preview").textContent = `到期日预览：${expVal}（按初次加单时间 + ${1 + renewals} 个${cycle}自动顺延）`;
+}
+
+function openCustomerModal(id = null) {
+  const form = document.getElementById("cust-form");
+  form.reset();
+  if (id) {
+    const c = findCustomer(id);
+    if (!c) return;
+    document.getElementById("cust-modal-title").textContent = `编辑客户 · ${c.wechat_name}`;
+    setVal("cf-id", c.id);
+    setVal("cf-email", c.email);
+    setVal("cf-wechat", c.wechat_name);
+    setVal("cf-source", c.source || "");
+    setVal("cf-source-nick", c.source_nickname || "");
+    setVal("cf-group", c.family_group_name || "");
+    setVal("cf-status", c.status || "active");
+    setVal("cf-price", c.price);
+    setVal("cf-cycle", c.billing_cycle || "月付");
+    setVal("cf-custom-days", c.custom_days || "");
+    setVal("cf-first-date", c.first_order_date);
+    setVal("cf-expire-date", c.expire_date);
+    setVal("cf-renewals", c.renewal_count || 0);
+    setVal("cf-total-paid", c.total_paid);
+    setVal("cf-notes", c.notes || "");
+    onCustDateInputsChange(true);
+  } else {
+    document.getElementById("cust-modal-title").textContent = "新增客户";
+    setVal("cf-id", "");
+    setVal("cf-status", "active");
+    setVal("cf-cycle", "月付");
+    setVal("cf-first-date", APP.state.today);
+    setVal("cf-renewals", "0");
+    onCustDateInputsChange(false);
+  }
+  openModal("modal-customer");
+}
+
+function openCustomerModalForGroup(groupName) {
+  openCustomerModal(null);
+  setVal("cf-group", groupName);
+}
+
+async function submitCustomerForm(e) {
+  e.preventDefault();
+  const id = document.getElementById("cf-id").value;
+  const cycle = document.getElementById("cf-cycle").value;
+  const totalPaidRaw = document.getElementById("cf-total-paid").value.trim();
+  const payload = {
+    email: document.getElementById("cf-email").value.trim(),
+    wechat_name: document.getElementById("cf-wechat").value.trim(),
+    source: document.getElementById("cf-source").value.trim(),
+    source_nickname: document.getElementById("cf-source-nick").value.trim(),
+    family_group: document.getElementById("cf-group").value.trim(),
+    status: document.getElementById("cf-status").value,
+    price: Number(document.getElementById("cf-price").value),
+    billing_cycle: cycle,
+    custom_days: cycle === "自定义" ? Number(document.getElementById("cf-custom-days").value) : null,
+    first_order_date: document.getElementById("cf-first-date").value,
+    expire_date: document.getElementById("cf-expire-date").value || null,
+    renewal_count: Number(document.getElementById("cf-renewals").value || 0),
+    total_paid: totalPaidRaw === "" ? null : Number(totalPaidRaw),
+    notes: document.getElementById("cf-notes").value.trim(),
+  };
+  try {
+    if (id) {
+      await api(`/api/customers/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(payload) });
+      showToast("客户信息已更新");
+    } else {
+      await api("/api/customers", { method: "POST", body: JSON.stringify(payload) });
+      showToast("新客户已入账");
+    }
+    closeModal("modal-customer");
+    await loadState();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+function openRenewModal(id) {
+  const c = findCustomer(id);
+  if (!c) return;
+  setVal("rf-id", c.id);
+  setVal("rf-price", c.price);
+  setVal("rf-cycle", c.billing_cycle || "月付");
+  setVal("rf-custom-days", c.custom_days || "");
+  setVal("rf-base", "auto");
+  setVal("rf-date", APP.state.today);
+  setVal("rf-notes", "");
+  document.getElementById("rf-cust-info").innerHTML =
+    `客户：<strong>${esc(c.wechat_name)}</strong> (${esc(c.email)}) · 当前到期：<strong>${esc(c.expire_date)}</strong> · 已续费 ${c.renewal_count} 次`;
+  updateRenewPreview();
+  openModal("modal-renew");
+}
+
+function updateRenewPreview() {
+  const c = findCustomer(document.getElementById("rf-id").value);
+  if (!c) return;
+  const cycle = document.getElementById("rf-cycle").value;
+  document.getElementById("rf-custom-days-wrap").style.display = cycle === "自定义" ? "flex" : "none";
+  const cdays = document.getElementById("rf-custom-days").value;
+  const rdate = document.getElementById("rf-date").value || APP.state.today;
+  const baseMode = document.getElementById("rf-base").value;
+  let base = c.expire_date;
+  if (baseMode === "today") base = rdate;
+  else if (baseMode === "auto") base = c.expire_date >= rdate ? c.expire_date : rdate;
+  const nextExp = addCycleJS(base, cycle, cdays, 1);
+  if (nextExp) setVal("rf-new-expire", nextExp);
+}
+
+async function submitRenewForm(e) {
+  e.preventDefault();
+  const id = document.getElementById("rf-id").value;
+  const cycle = document.getElementById("rf-cycle").value;
+  const payload = {
+    price: Number(document.getElementById("rf-price").value),
+    billing_cycle: cycle,
+    custom_days: cycle === "自定义" ? Number(document.getElementById("rf-custom-days").value) : null,
+    base_mode: document.getElementById("rf-base").value,
+    renew_date: document.getElementById("rf-date").value,
+    new_expire_date: document.getElementById("rf-new-expire").value || null,
+    notes: document.getElementById("rf-notes").value.trim(),
+  };
+  try {
+    const res = await api(`/api/customers/${encodeURIComponent(id)}/renew`, { method: "POST", body: JSON.stringify(payload) });
+    closeModal("modal-renew");
+    showToast(`续费成功，新到期日：${res.customer.expire_date}`);
+    await loadState();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function churnCustomer(id) {
+  const c = findCustomer(id);
+  if (!c) return;
+  if (!confirm(`确定将「${c.wechat_name} (${c.email})」标记为已下车并释放家庭组席位吗？`)) return;
+  try {
+    await api(`/api/customers/${encodeURIComponent(id)}/churn`, { method: "POST", body: JSON.stringify({}) });
+    showToast("已标记下车");
+    await loadState();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function deleteCustomer(id) {
+  const c = findCustomer(id);
+  if (!c) return;
+  if (!confirm(`确定彻底删除「${c.wechat_name} (${c.email})」及其流水吗？此操作不可撤销。`)) return;
+  try {
+    await api(`/api/customers/${encodeURIComponent(id)}`, { method: "DELETE" });
+    showToast("已删除客户");
+    await loadState();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+function openCustomerHistory(id) {
+  const c = findCustomer(id);
+  if (!c) return;
+  const items = APP.state.renewals.filter(r => r.customer_id === id);
+  document.getElementById("ch-title").textContent = `${c.wechat_name} (${c.email}) · 流水`;
+  document.getElementById("ch-body").innerHTML = items.length ? `
+    <table>
+      <thead><tr><th>类型</th><th>日期</th><th>金额</th><th>到期变化</th><th>备注</th></tr></thead>
+      <tbody>
+        ${items.map(r => `
+          <tr>
+            <td>${r.type === "initial" ? "初次加单" : r.type === "refund" ? "退款" : "续费"}</td>
+            <td class="num">${esc(r.date)}</td>
+            <td class="num">${Number(r.amount) < 0 ? fmtSignedMoney(r.amount) : `¥${fmtMoney(r.amount)}`} / ${esc(r.billing_cycle)}</td>
+            <td class="num">${esc(r.old_expire_date || "-")} → ${esc(r.new_expire_date)}</td>
+            <td>${esc(r.notes || "-")}</td>
+          </tr>`).join("")}
+      </tbody>
+    </table>` : `<div class="empty">暂无流水</div>`;
+  openModal("modal-cust-history");
+}
+
+function openGroupModal(id = null) {
+  if (id) {
+    const g = APP.state.family_groups.find(x => x.id === id);
+    if (!g) return;
+    document.getElementById("grp-modal-title").textContent = `编辑家庭组 · ${g.name}`;
+    setVal("gf-id", g.id);
+    setVal("gf-name", g.name);
+    setVal("gf-plan-type", g.plan_type || "Ultra");
+    setVal("gf-start-date", g.start_date || APP.state.today);
+    setVal("gf-monthly-cost", g.monthly_cost ?? 0);
+    setVal("gf-capacity", g.capacity);
+    setVal("gf-owner", g.owner_email || "");
+    setVal("gf-region", g.region || "");
+    setVal("gf-notes", g.notes || "");
+  } else {
+    document.getElementById("grp-modal-title").textContent = "新增家庭组";
+    setVal("gf-id", "");
+    setVal("gf-name", "");
+    setVal("gf-plan-type", "Ultra");
+    setVal("gf-start-date", APP.state.today);
+    setVal("gf-monthly-cost", "400");
+    setVal("gf-capacity", APP.state.settings.default_group_capacity || 5);
+    setVal("gf-owner", "");
+    setVal("gf-region", "");
+    setVal("gf-notes", "");
+  }
+  openModal("modal-group");
+}
+
+async function submitGroupForm(e) {
+  e.preventDefault();
+  const id = document.getElementById("gf-id").value;
+  const payload = {
+    name: document.getElementById("gf-name").value.trim(),
+    plan_type: document.getElementById("gf-plan-type").value,
+    start_date: document.getElementById("gf-start-date").value,
+    monthly_cost: Number(document.getElementById("gf-monthly-cost").value || 0),
+    capacity: Number(document.getElementById("gf-capacity").value),
+    owner_email: document.getElementById("gf-owner").value.trim(),
+    region: document.getElementById("gf-region").value.trim(),
+    notes: document.getElementById("gf-notes").value.trim(),
+  };
+  try {
+    if (id) {
+      await api(`/api/groups/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(payload) });
+      showToast("家庭组已更新");
+    } else {
+      await api("/api/groups", { method: "POST", body: JSON.stringify(payload) });
+      showToast("家庭组已创建");
+    }
+    closeModal("modal-group");
+    await loadState();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function deleteGroup(id) {
+  const g = APP.state.family_groups.find(x => x.id === id);
+  if (!g) return;
+  if (!confirm(`确定删除家庭组「${g.name}」吗？`)) return;
+  try {
+    await api(`/api/groups/${encodeURIComponent(id)}`, { method: "DELETE" });
+    showToast("家庭组已删除");
+    await loadState();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+function openBatchModal() {
+  document.getElementById("batch-result").innerHTML = "";
+  openModal("modal-batch");
+}
+
+async function submitBatchImport() {
+  const raw = document.getElementById("batch-json").value.trim();
+  if (!raw) { alert("请先粘贴 JSON 数组"); return; }
+  let records;
+  try {
+    records = JSON.parse(raw);
+  } catch (err) {
+    alert("JSON 格式有误：" + err.message);
+    return;
+  }
+  try {
+    const res = await api("/api/customers/batch-import", {
+      method: "POST",
+      body: JSON.stringify({ records, on_duplicate: document.getElementById("batch-dup").value }),
+    });
+    document.getElementById("batch-result").innerHTML = `
+      <div class="preview-box">
+        导入完成：新增 ${res.added} 条，更新 ${res.updated} 条，跳过 ${res.skipped} 条，失败 ${res.errors.length} 条
+        ${res.errors.length ? `<div style="margin-top:6px;color:var(--danger)">${esc(JSON.stringify(res.errors))}</div>` : ""}
+      </div>`;
+    await loadState();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+function openSettingsModal() {
+  const s = APP.state.settings;
+  setVal("sf-days", s.remind_days_before);
+  setVal("sf-cap", s.default_group_capacity);
+  setVal("sf-tpl", s.reminder_template);
+  openModal("modal-settings");
+}
+
+async function submitSettingsForm(e) {
+  e.preventDefault();
+  try {
+    await api("/api/settings", {
+      method: "PUT",
+      body: JSON.stringify({
+        remind_days_before: Number(document.getElementById("sf-days").value),
+        default_group_capacity: Number(document.getElementById("sf-cap").value),
+        reminder_template: document.getElementById("sf-tpl").value.trim(),
+      }),
+    });
+    closeModal("modal-settings");
+    showToast("设置已保存");
+    await loadState();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function previewInbox(filename, isDone) {
+  try {
+    const data = await api(`/api/inbox/${encodeURIComponent(filename)}`);
+    document.getElementById("inbox-modal-title").textContent = filename;
+    document.getElementById("inbox-modal-content").textContent = data.content;
+    const btn = document.getElementById("inbox-modal-done-btn");
+    btn.textContent = isDone ? "重新标为待处理" : "标记为已处理";
+    btn.onclick = async () => {
+      await api(`/api/inbox/${encodeURIComponent(filename)}/mark-done`, {
+        method: "POST",
+        body: JSON.stringify({ done: !isDone }),
+      });
+      closeModal("modal-inbox");
+      showToast(isDone ? "已标为待处理" : "已标记完成");
+      await loadState();
+    };
+    openModal("modal-inbox");
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+loadState();
+</script>
+</body>
+</html>
